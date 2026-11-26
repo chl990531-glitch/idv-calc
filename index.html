@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>珍寶保底計算工具</title>
+<style>
+:root{--bg:#f3f1f6;--sf:#fff;--ink:#231f2e;--mu:#6b6578;--ac:#5b3fa0;--acs:#ebe5f7;--gold:#a8791f;--ok:#2e7d5b;--bad:#b3402f;--bd:#ddd7e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17141f;--sf:#211d2c;--ink:#ece8f4;--mu:#a29bb3;--ac:#b199f2;--acs:#2f2745;--gold:#d9b45a;--ok:#5cc59a;--bad:#f08a78;--bd:#342e44;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17141f;--sf:#211d2c;--ink:#ece8f4;--mu:#a29bb3;--ac:#b199f2;--acs:#2f2745;--gold:#d9b45a;--ok:#5cc59a;--bad:#f08a78;--bd:#342e44;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font:700 24px/1.3 "Songti TC","Noto Serif TC",serif;margin:0 0 4px;letter-spacing:.04em}
+h2{font:700 16px/1.4 "Songti TC","Noto Serif TC",serif;margin:0 0 12px}
+.sub{color:var(--mu);margin:0 0 18px;font-size:13px}
+section{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;color:var(--mu)}
+label.w{grid-column:1/-1}
+input,select{width:100%;margin-top:4px;padding:10px;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--bd);border-radius:8px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.r{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--bd)}
+.r:first-of-type{border-top:0;padding-top:0}
+.r .k{flex:1}.r .k small{display:block;color:var(--mu);font-size:12px}
+.r .v{font-weight:700;font-size:18px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.v small{font-size:12px;font-weight:400;color:var(--mu)}
+.bar{height:10px;background:var(--acs);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.verdict{border-radius:10px;padding:14px;font-weight:700;margin-top:6px}
+.verdict.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.verdict.no{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.verdict small{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+.warn{color:var(--bad);font-size:13px;margin:8px 0 0}
+.note{color:var(--mu);font-size:12px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 0;border-top:1px solid var(--bd)}
+td:last-child{text-align:right}
+.th{color:var(--gold);font-weight:700}
+section.top{border:2px solid var(--ac);text-align:center}
+section.top.no{border-color:var(--bad)}section.top.yes{border-color:var(--ok)}
+.big{font:700 34px/1.25 "Songti TC","Noto Serif TC",serif;font-variant-numeric:tabular-nums}
+.top.no .big{color:var(--bad)}.top.yes .big{color:var(--ok)}
+.big2{font-size:20px;font-weight:700;margin-top:6px}
+.mini{display:flex;justify-content:space-around;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);font-size:13px;color:var(--mu)}
+.mini b{display:block;font-size:20px;color:var(--ink)}
+.worst{margin:-4px 0 14px;padding:12px 14px;border:1px dashed var(--gold);border-radius:10px;color:var(--ink);font-size:13px;line-height:1.6}
+.worst b{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+<h1>珍寶保底計算工具</h1>
+<p class="sub">填入資料後會即時算出結果。賽季更新當天不計入簽到。</p>
+
+<section>
+<h2>輸入</h2>
+<div class="grid">
+<label>① 本池已抽次數<input id="draws" type="number" inputmode="numeric" min="0" value="0"></label>
+<label>② 目前靈感<input id="ins" type="number" inputmode="numeric" min="0" value="0"></label>
+<label>③ 目前回聲<input id="echo" type="number" inputmode="numeric" min="0" value="0"></label>
+<label>④ 當前實際精華積分<input id="pts" type="number" inputmode="numeric" min="0" value="0"></label>
+<label>⑤ 本池已用積分兌換過的珍寶數<input id="red" type="number" inputmode="numeric" min="0" value="0"></label>
+<label>⑥ 今天星期幾<select id="wd"></select></label>
+<label class="w">⑦ 賽季更新日期<input id="upd" type="date"></label>
+</div>
+<p class="warn" id="inWarn" hidden></p>
+</section>
+
+<section class="top" id="top"></section>
+<div class="worst">以上結果假設你一路抽滿 200 抽才拿到大保底，中途都沒有出金。如果提前抽到金，實際需要的抽數會比這裡算的更少，需要補的回聲也會更少。</div>
+
+<section>
+<h2>金保底與積分</h2>
+<div id="gold"></div>
+</section>
+
+<section>
+<h2>資源與簽到</h2>
+<div id="res"></div>
+</section>
+
+<section>
+<h2>更新日前一週</h2>
+<table id="week"></table>
+<p class="note">計算規則：週期以星期四為起點（週四～週三）；週四簽到 20 靈感，整週七天簽滿再加 30。簽到從今天起算，且假設每天都有簽到；今天之前已過的天數不計，因此只有完整落在今天至更新日前一天的週期才計入滿週 30。</p>
+</section>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var WN=["","星期一","星期二","星期三","星期四","星期五","星期六","星期日"];
+var sel=$("wd");
+for(var i=1;i<=7;i++){var o=document.createElement("option");o.value=i;o.textContent=WN[i];sel.appendChild(o)}
+function noon(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12)}
+var now=noon(new Date());
+var devWd=now.getDay()===0?7:now.getDay();
+sel.value=devWd;
+function fmt(d){return d.getFullYear()+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getDate()).padStart(2,"0")}
+function num(id){var v=parseInt($(id).value,10);return isNaN(v)||v<0?0:v}
+/* 理論積分：61–120 每抽3；121–180 每抽4；181–240 每抽5；241 以上每抽6 */
+var TIERS=[[60,60,3],[120,60,4],[180,60,5],[240,Infinity,6]];
+function theory(d){var s=0;TIERS.forEach(function(t){s+=Math.max(0,Math.min(d-t[0],t[1]))*t[2]});return s}
+function row(k,sub,v,vs){return '<div class="r"><div class="k">'+k+(sub?'<small>'+sub+'</small>':'')+'</div><div class="v">'+v+(vs?' <small>'+vs+'</small>':'')+'</div></div>'}
+
+function calc(){
+var d=num("draws"),ins=num("ins"),echo=num("echo"),act=num("pts"),red=num("red"),wd=parseInt(sel.value,10);
+var updStr=$("upd").value;
+
+/* 金保底與積分 */
+var gap=Math.max(0,200-d);
+var theo=theory(d),diff=act-theo;
+var gain=theory(200)-theory(Math.min(d,200));
+var capLeft=Math.max(0,20-red);
+var totalPts=act+gain;
+var freeAll=Math.min(Math.floor(totalPts/40),capLeft);
+var free=Math.min(freeAll,gap);
+var net=gap-free;
+var nowRedeem=Math.min(Math.floor(act/40),capLeft);
+$("gold").innerHTML=
+row("距離 200 抽金保底的原始缺口","","<span class='th'>"+gap+"</span>","抽")+
+row("到 200 抽可白嫖免費積分珍寶","預計總積分 "+totalPts+" 分（現有 "+act+" ＋ 沿途新增 "+gain+"），每 40 分換 1 個；剩餘額度 "+capLeft+"（20 － 已兌 "+red+"）","<span class='th'>"+freeAll+"</span>","抽")+
+row("抵扣免費抽後，實際需花資源的抽數","缺口 "+gap+" － 免費抽 "+free,"<span class='th'>"+net+"</span>","抽");
+var w="";
+if(red>20)w="已兌換數超過上限 20，請確認第 ⑤ 欄。";
+$("inWarn").hidden=!w;$("inWarn").textContent=w;
+
+/* 現有資源 */
+var have=ins+echo,haveDraws=Math.floor(have/96);
+
+/* 簽到 */
+var sign=0,thu=0,full=0,n=0,msg="";
+if(!updStr){msg="尚未填寫賽季更新日期，簽到以 0 計。"}
+else{
+var u=updStr.split("-"),upd=new Date(+u[0],+u[1]-1,+u[2],12);
+n=Math.round((upd-now)/86400000);
+if(n<=0){n=0;msg="更新日已到或已過，簽到以 0 計。"}
+for(var i=0;i<n;i++){
+var w2=((wd-1+i)%7)+1;
+if(w2===4){thu++}
+if(((w2-4+7)%7)===6&&i>=6){full++}
+}
+sign=thu*20+full*30;
+if(!msg&&wd!==devWd)msg="提醒：你選的星期與裝置今天的星期（"+WN[devWd]+"）不同，簽到以你選的星期推算。";
+}
+var all=have+sign,allDraws=Math.floor(all/96);
+var need=net*96;
+$("res").innerHTML=
+row("現有靈感＋回聲","合計 "+have+" 靈感（餘 "+(have%96)+"）",haveDraws,"抽")+
+row("賽季結束前可簽到天數","今天起至更新日前一天",n,"天")+
+row("簽到預計靈感","週四 "+thu+" 次×20 ＋ 滿週 "+full+" 週×30",sign,"靈感")+
+row("簽到對應可多抽","",Math.floor(sign/96),"抽（"+(sign/96).toFixed(2)+"）")+
+row("全部資源可抽","現有 "+have+" ＋ 簽到 "+sign+" ＝ "+all+" 靈感",allDraws,"抽")+
+row("抵扣後實際需求","",net,"抽（"+need+" 靈感）")+
+(msg?'<p class="warn">'+msg+'</p>':'');
+
+var short=all<need,eN=Math.max(0,need-all),sD=Math.ceil(eN/96);
+var tp=$("top");tp.className="top "+(short?"no":"yes");
+tp.innerHTML=(short?'<div class="big">還差 '+sD+' 抽</div><div class="big2">需額外儲值 '+eN+' 回聲</div>':'<div class="big">資源足夠</div><div class="big2">多出 '+Math.floor((all-need)/96)+' 抽</div>')+
+'<div class="mini"><div><b>'+freeAll+'</b>200 抽前可白嫖</div><div><b>'+net+'</b>實際需花資源</div><div><b>'+allDraws+'</b>手上＋簽到可抽</div></div>';
+
+/* 更新日前一週 */
+var wk="";
+if(updStr){
+var uu=updStr.split("-"),ud=new Date(+uu[0],+uu[1]-1,+uu[2],12);
+for(var k=7;k>=1;k--){
+var dt=new Date(ud.getFullYear(),ud.getMonth(),ud.getDate()-k,12);
+var dw=dt.getDay()===0?7:dt.getDay();
+wk+="<tr><td>"+fmt(dt)+"</td><td>"+WN[dw]+"</td></tr>";
+}
+}else wk='<tr><td>請先填寫賽季更新日期</td><td></td></tr>';
+$("week").innerHTML=wk;
+}
+["draws","ins","echo","pts","red","wd","upd"].forEach(function(i){$(i).addEventListener("input",calc);$(i).addEventListener("change",calc)});
+calc();
+})();
+</script>
+</body>
+</html>
